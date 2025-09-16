@@ -17,9 +17,11 @@ namespace Ejercicio2
 
         static void selectOption ()
         {
-            int option = 0, x = 0, y = 0, resultado = 0;
+            const int MAX_ATTEMPTS = 3;
+            int option = 0, x = 0, y = 0, result = 0;
+            int option_attempts = 0, x_attempts = 0, y_attempts = 0;
 
-            do
+            while(option_attempts < MAX_ATTEMPTS)
             {
                 Console.Clear();
                 Console.WriteLine("Elige que operación deseas realizar: ");
@@ -35,40 +37,55 @@ namespace Ejercicio2
                 if(!int.TryParse(Console.ReadLine(), out option))
                 {
                     Console.WriteLine("Error: solo se pueden ingresar números");
-                    Console.WriteLine("Presiona cualquier tecla para continuar...");
-                    Console.ReadKey();
+                    option_attempts++;
+                    GetCalcMaxAttempts(option_attempts, MAX_ATTEMPTS);
                     continue;
                 }
 
                 if (option < 1 || option > 4)
                 {
+                    Console.WriteLine("====================================");
                     Console.WriteLine("Error: Elige entre los números que aparecen entre llaves {1-4}");
-                    Console.WriteLine("Presiona cualquier tecla para continuar...");
-                    Console.ReadKey(); continue;
+                    option_attempts++;
+                    GetCalcMaxAttempts(option_attempts, MAX_ATTEMPTS);
+                    continue;
                 }
 
                 break;
-            } while (true);
+            }
+
+            if(option_attempts >= MAX_ATTEMPTS)
+            {
+                Console.WriteLine("Máximo de intentos alcanzados");
+                return;
+            }
 
             Console.WriteLine("====================================");
-            Console.WriteLine("Ahora ingresa 2 números para continuar la operación");
+            Console.WriteLine($"Ahora ingresa 2 números para continuar la operación seleccionada ( {GetOperationName(option)} )");
 
-            do
+            while(x_attempts < MAX_ATTEMPTS)
             {
                 Console.Write("Ingresa el primer número: ");
                 Console.WriteLine();
                 if (!int.TryParse(Console.ReadLine(), out x))
                 {
-                    Console.WriteLine("Error: solo se pueden ingresar números enteros o con decimales");
-                    Console.WriteLine("Presiona cualquier tecla para continuar...");
-                    Console.ReadKey();
+                    Console.WriteLine("Error: solo se pueden ingresar números");
+                    x_attempts++;
+                    GetCalcMaxAttempts(x_attempts, MAX_ATTEMPTS);
                     continue;
                 }
 
                 break;
-            } while (true);
+            };
 
-            do
+            if (x_attempts >= MAX_ATTEMPTS)
+            {
+                Console.WriteLine("Máximo de intentos alcanzados");
+                Console.WriteLine("Presiona cualquier tecla para continuar...");
+                return;
+            }
+
+            while (y_attempts < MAX_ATTEMPTS)
             {
 
                 Console.Write("Ingresa el segundo número: ");
@@ -76,28 +93,54 @@ namespace Ejercicio2
                 if (!int.TryParse(Console.ReadLine(), out y))
                 {
                     Console.WriteLine("Error: solo se pueden ingresar números enteros o con decimales");
-                    Console.WriteLine("Presiona cualquier tecla para continuar...");
-                    Console.ReadKey();
+                    y_attempts++;
+                    GetCalcMaxAttempts(y_attempts, MAX_ATTEMPTS);
                     continue;
                 }
 
                 if(option == 4 && y == 0)
                 {
                     Console.WriteLine("Error: Recuerda que no puedes dividir entre 0 o multiplicar por 0");
-                    Console.WriteLine("Presiona cualquier tecla para continuar...");
-                    Console.ReadKey(); continue;
+                    y_attempts++;
+                    GetCalcMaxAttempts(y_attempts, MAX_ATTEMPTS);
+                    continue;
                 }
 
                 Console.WriteLine();
                 break;
-            } while (true);
+            };
+
+            if(y_attempts >= MAX_ATTEMPTS)
+            {
+                Console.WriteLine("Máximo de intentos alcanzados");
+                Console.WriteLine("Presiona cualquier tecla para continuar...");
+                return;
+            }
 
             Console.WriteLine("====================================");
+            Console.WriteLine("EL RESULTADO DE LA OPERACIÓN ES: ");
+            result = calc(option, x, y);
 
-            resultado = calc(option, x, y);
+            Console.WriteLine($"{GetOperationName(option)}): {x} {GetOperationSymbol(option)} {y} = {result}");
+            Console.Write(result);
+        }
 
-            Console.WriteLine("El resultado de la operación es: ");
-            Console.Write(resultado);
+        static int GetCalcMaxAttempts (int currentAttempts, int maxAttempts)
+        {
+            int remainingAttempts = maxAttempts - currentAttempts;
+
+            if(remainingAttempts > 0)
+            {
+                Console.WriteLine($"Número de intentos {remainingAttempts}");
+                Console.ReadKey();
+            } else
+            {
+                Console.WriteLine("Haz alcanzado el máximo de intentos permitidos");
+                Console.WriteLine("Presiona cualquier tecla para continuar...");
+                Console.ReadKey();
+            }
+
+             return remainingAttempts;
         }
 
         static int calc (int option, int x, int y)
@@ -123,6 +166,59 @@ namespace Ejercicio2
             }
 
             return resultado;
+        }
+
+        static string GetOperationName (int option)
+        {
+            string operationName = "";
+
+            switch (option)
+            {
+                case 1:
+                    operationName = "Suma";
+                    break;
+
+                case 2:
+                    operationName = "Resta";
+                    break;
+
+                case 3:
+                    operationName = "Multiplicación";
+                    break;
+
+                case 4:
+                    operationName = "División";
+                    break;
+
+                default:
+                    operationName = "No se reconoce la opción";
+                    break;
+            }
+
+            return operationName;
+        }
+
+        static string GetOperationSymbol (int option)
+        {
+            string selectSymbol = "";
+
+            switch(option)
+            {
+                case 1:
+                    selectSymbol = "+";
+                    break;
+                case 2:
+                    selectSymbol = "-";
+                    break;
+                case 3:
+                    selectSymbol = "*";
+                    break;
+                case 4:
+                    selectSymbol = "/";
+                    break;
+            }
+
+            return selectSymbol;
         }
     }
 }
